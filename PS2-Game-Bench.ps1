@@ -1,4 +1,4 @@
-﻿Set-StrictMode -Version Latest
+Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 # --- Caminhos fixos ---
@@ -46,6 +46,13 @@ $FallbackStrings = @{
         ask_games_dir = "Enter new games folder path (or Enter to keep [{0}])"
         ask_rename_iso = "Rename ISOs in folder to 'Title [ID].iso'? (y/N)"
         config_saved = "Configuration saved to config.json."
+        cfg_menu_title = "Settings"
+        cfg_opt_lang = "[1] Language [{0}]"
+        cfg_opt_ip = "[2] PS2 IP [{0}]"
+        cfg_opt_games_dir = "[3] Games Folder [{0}]"
+        cfg_opt_rename_iso = "[4] Rename ISOs [{0}]"
+        cfg_opt_back = "[5] Back to Main Menu"
+        cfg_ask_option = "Choose setting to change [1-5]"
         menu_title = "Main Menu"
         opt_hdl = "[1] HDL Transfer (hdl_dump)"
         opt_nbd = "[2] NBD (ps2.sh via WSL2)"
@@ -81,6 +88,13 @@ $FallbackStrings = @{
         ask_games_dir = "Informe o caminho da pasta de jogos (ou Enter para manter [{0}])"
         ask_rename_iso = "Renomear ISOs na pasta para 'Titulo [ID].iso'? (s/N)"
         config_saved = "Configuracao salva em config.json."
+        cfg_menu_title = "Configuracoes"
+        cfg_opt_lang = "[1] Idioma [{0}]"
+        cfg_opt_ip = "[2] IP do PS2 [{0}]"
+        cfg_opt_games_dir = "[3] Pasta dos Jogos [{0}]"
+        cfg_opt_rename_iso = "[4] Renomear ISOs [{0}]"
+        cfg_opt_back = "[5] Voltar ao Menu Principal"
+        cfg_ask_option = "Escolha a configuracao para alterar [1-5]"
         menu_title = "Menu Principal"
         opt_hdl = "[1] Transferencia HDL (hdl_dump)"
         opt_nbd = "[2] NBD (ps2.sh via WSL2)"
@@ -160,57 +174,80 @@ function Save-Config {
     Write-Log "INFO" "Configuracao salva em $ConfigPath (ps2_ip='$($Cfg.ps2_ip)', language='$($Cfg.language)', games_dir='$($Cfg.games_dir)', rename_iso='$($Cfg.rename_iso)')."
 }
 
-function Invoke-SetupWizard {
-    param([PSCustomObject]$CurrentCfg)
-
-    Write-Host ""
-    Write-Host (T "setup_title")
-    Write-Log "INFO" "Iniciando assistente de configuracao."
-
-    # 1. Idioma direto: pt_BR ou EN
-    $selectedLang = $CurrentCfg.language
+function Set-ConfigLanguage {
+    param([string]$CurrentLang)
     while ($true) {
         $choice = (Read-Host (T "ask_lang")).Trim()
         if ($choice -eq "1" -or $choice -ieq "EN") {
-            $selectedLang = "EN"
-            break
+            Load-Language -LangCode "EN"
+            return "EN"
         }
         if ($choice -eq "2" -or $choice -ieq "pt_BR" -or $choice -ieq "PT_BR") {
-            $selectedLang = "pt_BR"
-            break
+            Load-Language -LangCode "pt_BR"
+            return "pt_BR"
         }
         Write-Host (T "invalid_option")
     }
-    Load-Language -LangCode $selectedLang
+}
 
-    # 2. IP do PS2
-    $ipInput = (Read-Host (T "ask_ip")).Trim()
+function Set-ConfigIp {
+    return (Read-Host (T "ask_ip")).Trim()
+}
 
-    # 3. Pasta dos jogos (padrao: .\Games junto do script)
-    $currentGames = if ([string]::IsNullOrWhiteSpace($CurrentCfg.games_dir)) { ".\Games" } else { $CurrentCfg.games_dir }
+function Set-ConfigGamesDir {
+    param([string]$CurrentGamesDir)
+    $currentGames = if ([string]::IsNullOrWhiteSpace($CurrentGamesDir)) { ".\Games" } else { $CurrentGamesDir }
     $changeAns = (Read-Host (T "ask_change_games_dir" @($currentGames))).Trim()
-    $finalGamesDir = $currentGames
-
     if ($changeAns -match '^(y|yes|s|sim)$') {
         $newDir = (Read-Host (T "ask_games_dir" @($currentGames))).Trim()
         if (-not [string]::IsNullOrWhiteSpace($newDir)) {
-            $finalGamesDir = $newDir
+            return $newDir
         }
     }
+    return $currentGames
+}
 
-    # 4. Renomear ISOs na pasta (padrao: Nao / false conforme y/N)
+function Set-ConfigRenameIso {
     $renameAns = (Read-Host (T "ask_rename_iso")).Trim()
-    $renameIso = if ($renameAns -match '^(y|yes|s|sim)$') { $true } else { $false }
+    return ($renameAns -match '^(y|yes|s|sim)$')
+}
 
-    $updated = [PSCustomObject]@{
-        ps2_ip     = $ipInput
-        language   = $selectedLang
-        games_dir  = $finalGamesDir
-        rename_iso = $renameIso
-    }
-    Save-Config -Cfg $updated
+function Invoke-SetupWizard {
+    param([PSCustomObject]$CurrentCfg)
+    Clear-Host
+    Write-Host (T "setup_title")
+    $lang  = Set-ConfigLanguage -CurrentLang $CurrentCfg.language
+    $ip    = Set-ConfigIp
+    $dir   = Set-ConfigGamesDir -CurrentGamesDir $CurrentCfg.games_dir
+    $ren   = Set-ConfigRenameIso
+    $cfg   = [PSCustomObject]@{ ps2_ip = $ip; language = $lang; games_dir = $dir; rename_iso = $ren }
+    Save-Config -Cfg $cfg
     Write-Host (T "config_saved")
-    return $updated
+    return $cfg
+}
+
+function Invoke-SettingsMenu {
+    param([PSCustomObject]$CurrentCfg)
+    $cfg = $CurrentCfg
+    while ($true) {
+        Clear-Host
+        Write-Host (T "banner")
+        Write-Host (T "cfg_menu_title")
+        Write-Host (T "cfg_opt_lang" @($cfg.language))
+        Write-Host (T "cfg_opt_ip" @($cfg.ps2_ip))
+        Write-Host (T "cfg_opt_games_dir" @($cfg.games_dir))
+        Write-Host (T "cfg_opt_rename_iso" @($cfg.rename_iso))
+        Write-Host (T "cfg_opt_back")
+        $sub = (Read-Host (T "cfg_ask_option")).Trim()
+        switch ($sub) {
+            "1" { $cfg.language = Set-ConfigLanguage -CurrentLang $cfg.language; Save-Config -Cfg $cfg }
+            "2" { $cfg.ps2_ip = Set-ConfigIp; Save-Config -Cfg $cfg }
+            "3" { $cfg.games_dir = Set-ConfigGamesDir -CurrentGamesDir $cfg.games_dir; Save-Config -Cfg $cfg }
+            "4" { $cfg.rename_iso = Set-ConfigRenameIso; Save-Config -Cfg $cfg }
+            "5" { return $cfg }
+            default { Write-Host (T "invalid_option"); Start-Sleep -Milliseconds 700 }
+        }
+    }
 }
 
 function Resolve-GamesFullPath {
@@ -651,7 +688,7 @@ function Invoke-HdlTransferOption {
 
 # --- Opcao 2: NBD (ps2.sh via WSL2 sem modificacao nem argumentos) ---
 function Invoke-NbdOption {
-    Write-Host ""
+    Clear-Host
     Write-Host (T "nbd_running")
     Write-Log "INFO" "Acionando ~/ps2.sh via WSL2 (sem modificacoes no script nem argumentos)."
 
@@ -716,7 +753,7 @@ while ($true) {
     switch ($opt) {
         "1" { Invoke-HdlTransferOption -Cfg $config }
         "2" { Invoke-NbdOption }
-        "3" { $config = Invoke-SetupWizard -CurrentCfg $config }
+        "3" { $config = Invoke-SettingsMenu -CurrentCfg $config }
         "4" {
             Write-Host (T "bye")
             Write-Log "INFO" "Encerrando PS2-Game-Bench."
