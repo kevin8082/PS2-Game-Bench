@@ -14,7 +14,7 @@ Lightweight Windows PowerShell CLI inspired by **PFS BatchKit Manager** for Play
 
 - **Batch HDL Transfer (`[1]`):** Scans your configured games folder, automatically converts CD images (`.cue` + single or multi-track `.bin` via `binmerge` + `bchunk`), extracts Game IDs via `hdl_dump cdvd_info2`, looks up clean official titles in `TitlesDB_PS2_English.txt`, and transfers CD/DVD5/DVD9 queues at ~5 MB/s with live progress bar, speed, and ETA.
 - **Optional File Renaming:** Choose whether to standardize files on disk to `Title [ID].iso` or keep your original filenames untouched (internal APA partition titles are always sanitized).
-- **WSL2 NBD Bridge Launcher (`[2]`):** Launches `~/ps2.sh` directly inside WSL2 Ubuntu for mounting the PS2 HDD in Windows via Microsoft iSCSI Initiator.
+- **WSL2 NBD Bridge Launcher (`[2]`):** Launches `~/ps2.sh` inside WSL2 Ubuntu to mount the PS2 HDD over iSCSI (**[PFS2 HDD Manager](https://github.com/GDX-X/PFS2-HDD-Manager)** is recommended for managing covers, `.cfg`, cheats, and 3D icons).
 - **Interactive Settings & Bilingual UI (`[3]`):** Built-in **English (`EN`)** and **Portuguese (`pt_BR`)** support with persistent `config.json` and detailed session logs under `.\log\`.
 
 ### Folder Structure & Required Third-Party Files
@@ -43,10 +43,11 @@ PS2-Game-Bench/
 1. On your PS2, launch **HDL Server** (`HDLD_SVR.ELF` or OPL built-in HDL Server) for game transfers, or **OPL / RiptOPL NBD Server** for PFS2 HDD Manager access.
 2. Double-click **`launcher.bat`** (automatically requests Administrator privileges).
 3. Complete the **First-Time Setup** (Language, PS2 IP, Games Folder, and ISO renaming preference).
-4. Choose **`[1]` HDL Transfer** to batch-install games or **`[2]` NBD (ps2.sh via WSL2)** to mount the HDD over iSCSI.
+4. Choose **`[1]` HDL Transfer** for batch installs or **`[2]` NBD (ps2.sh via WSL2)** to mount the HDD and open **[PFS2 HDD Manager](https://github.com/GDX-X/PFS2-HDD-Manager)**.
 
 ### Credits & Third-Party Projects
 
+- **[PFS2 HDD Manager](https://github.com/GDX-X/PFS2-HDD-Manager)** by **GDX-X:** Recommended Windows manager for OPL artwork, `.cfg` files, and 3D icons over NBD/iSCSI.
 - **[PFS BatchKit Manager](https://github.com/GDX-X/PFS-BatchKit-Manager):** Inspiration for the workflow and combined HDL + NBD management concept.
 - **[OPL Games Infos Database Project (`TitlesDB_PS2_English.txt`)](https://github.com/GDX-X/OPL-Games-Infos-Database-Project)** by **GDX-X:** Official PS2 Game ID to Title lookup database.
 - **[hdl_dump (`ps2homebrew/hdl-dump`)](https://github.com/ps2homebrew/hdl-dump):** Command-line PS2 HDL partition installer and `cdvd_info2` metadata reader (GPL-2.0).
@@ -66,7 +67,7 @@ CLI leve em PowerShell para Windows inspirada no **PFS BatchKit Manager** para g
 
 - **Transferência HDL em Lote (`[1]`):** Varre a pasta de jogos configurada, converte automaticamente imagens de CD (`.cue` + `.bin` único ou multi-track via `binmerge` + `bchunk`), extrai o Game ID via `hdl_dump cdvd_info2`, busca o título oficial no `TitlesDB_PS2_English.txt` e transfere filas de CD/DVD5/DVD9 a ~5 MB/s com barra de progresso, velocidade e ETA em tempo real.
 - **Renomeação Opcional de Arquivos:** Permite escolher entre padronizar os arquivos no disco para `Titulo [ID].iso` ou manter os nomes originais intactos (os títulos internos nas partições APA são sempre sanitizados).
-- **Atalho para Ponte NBD via WSL2 (`[2]`):** Executa o `~/ps2.sh` diretamente no Ubuntu (WSL2) para montar o HD do PS2 no Windows pelo Iniciador iSCSI da Microsoft.
+- **Atalho para Ponte NBD via WSL2 (`[2]`):** Executa `~/ps2.sh` no Ubuntu (WSL2) para montar o HD do PS2 via iSCSI (o **[PFS2 HDD Manager](https://github.com/GDX-X/PFS2-HDD-Manager)** é recomendado para gerenciar capas, `.cfg`, cheats e ícones 3D).
 - **Configurações Interativas e Interface Bilíngue (`[3]`):** Suporte nativo em **Inglês (`EN`)** e **Português (`pt_BR`)** com arquivo persistente `config.json` e logs detalhados em `.\log\`.
 
 ### Estrutura de Pastas e Arquivos de Terceiros Obrigatórios
@@ -95,10 +96,11 @@ PS2-Game-Bench/
 1. No PS2, inicie o **HDL Server** (`HDLD_SVR.ELF` ou o HDL Server embutido no OPL) para transferir jogos, ou o **NBD Server (OPL / RiptOPL)** para acessar via PFS2 HDD Manager.
 2. Dê duplo clique em **`launcher.bat`** (solicita permissão de Administrador automaticamente).
 3. Conclua a **Configuração Inicial** (Idioma, IP do PS2, Pasta dos Jogos e preferência de renomeação de ISOs).
-4. Escolha **`[1]` Transferencia HDL** para instalar jogos em lote ou **`[2]` NBD (ps2.sh via WSL2)** para montar o HD via iSCSI.
+4. Escolha **`[1]` Transferencia HDL** para instalar em lote ou **`[2]` NBD (ps2.sh via WSL2)** para montar o HD e abrir o **[PFS2 HDD Manager](https://github.com/GDX-X/PFS2-HDD-Manager)**.
 
 ### Créditos e Projetos de Terceiros
 
+- **[PFS2 HDD Manager](https://github.com/GDX-X/PFS2-HDD-Manager)** por **GDX-X:** Gerenciador Windows recomendado para capas do OPL, arquivos `.cfg` e ícones 3D via NBD/iSCSI.
 - **[PFS BatchKit Manager](https://github.com/GDX-X/PFS-BatchKit-Manager):** Inspiração para o fluxo de trabalho e conceito unificado de gerenciamento HDL + NBD.
 - **[OPL Games Infos Database Project (`TitlesDB_PS2_English.txt`)](https://github.com/GDX-X/OPL-Games-Infos-Database-Project)** por **GDX-X:** Base oficial de consulta de Game ID para título de PS2.
 - **[hdl_dump (`ps2homebrew/hdl-dump`)](https://github.com/ps2homebrew/hdl-dump):** Instalador de partições HDL via linha de comando e leitor de metadados `cdvd_info2` (GPL-2.0).
