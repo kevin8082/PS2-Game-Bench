@@ -353,22 +353,24 @@ function Test-Ps2Connection {
         [string]$Ip,
         [string]$HdlPath
     )
-    if ([string]::IsNullOrWhiteSpace($Ip)) {
+    if ([string]::IsNullOrWhiteSpace($Ip) -or (-not (Test-Path -LiteralPath $HdlPath))) {
         return $false
     }
-    try {
-        $ping = Test-Connection -ComputerName $Ip -Count 1 -Quiet -ErrorAction SilentlyContinue
-        if (-not $ping) {
-            return $false
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+        try {
+            $ping = Test-Connection -ComputerName $Ip -Count 1 -Quiet -ErrorAction SilentlyContinue
+            if ($ping) {
+                & $HdlPath hdl_toc $Ip > $null 2>&1
+                if ($LASTEXITCODE -eq 0) {
+                    return $true
+                }
+            }
+        } catch { }
+        if ($attempt -lt 3) {
+            Start-Sleep -Seconds 1
         }
-        if (Test-Path -LiteralPath $HdlPath) {
-            & $HdlPath hdl_toc $Ip > $null 2>&1
-            return ($LASTEXITCODE -eq 0)
-        }
-        return $false
-    } catch {
-        return $false
     }
+    return $false
 }
 
 # --- Conversao de CD multi-track (binmerge + bchunk) ---
