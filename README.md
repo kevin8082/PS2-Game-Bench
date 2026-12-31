@@ -85,7 +85,7 @@ PS2-Game-Bench/
 ├── tools/
 │   ├── hdl_dump.exe               <-- Baixar de ps2homebrew/hdl-dump
 │   ├── bchunk.exe                 <-- Baixar de extramaster/bchunk (build Windows)
-│   └── binmerge.exe               <-- Baixar/compilar de putnam/binmerge
+│   └── binmerge.exe               <-- Baixar de putnam/binmerge
 ├── Games/                         <-- Criada automaticamente na primeira execução
 └── log/                           <-- Criada automaticamente na primeira execução
 ```
