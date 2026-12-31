@@ -4,7 +4,7 @@
   "ask_lang": "Escolha o idioma [1] EN (Ingles) ou [2] pt_BR (Portugues)",
   "ask_ip": "Informe o IP do PS2 (deixe em branco se nao for definir agora)",
   "ask_change_games_dir": "Deseja alterar a pasta dos jogos? Atual [{0}] (s/N)",
-  "ask_games_dir": "Informe o caminho da pasta de jogos (ou Enter para manter [{0}]): ",
+  "ask_games_dir": "Informe o caminho da pasta de jogos (ou Enter para manter [{0}])",
   "ask_rename_iso": "Renomear ISOs na pasta para 'Titulo [ID].iso'? (s/N)",
   "config_saved": "Configuracao salva em config.json.",
    "cfg_menu_title": "Configuracoes",
